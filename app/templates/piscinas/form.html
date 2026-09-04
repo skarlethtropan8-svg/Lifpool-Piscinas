@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar piscina' if piscina else 'Nueva piscina' }}{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar piscina' if piscina else 'Nueva piscina' }}</h1>
+<p class="sub">Si dejas el volumen vacío se calcula con largo × ancho × profundidad.</p>
+
+<form class="campos" method="post">
+  <div class="fila">
+    <div class="campo"><label for="cliente_id">Cliente *</label>
+      <select id="cliente_id" name="cliente_id" required>
+        <option value="">— Selecciona —</option>
+        {% for c in clientes %}
+          <option value="{{ c.id }}" {{ 'selected' if cliente_id == c.id }}>{{ c.nombre }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="campo"><label for="nombre">Nombre de la piscina *</label>
+      <input id="nombre" name="nombre" required placeholder="Piscina principal"
+             value="{{ piscina.nombre if piscina else '' }}"></div>
+  </div>
+  <div class="fila">
+    <div class="campo"><label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo">
+        {% for t in ['', 'Hormigón', 'Fibra de vidrio', 'Desmontable', 'Vinilo'] %}
+          <option value="{{ t }}" {{ 'selected' if piscina and piscina.tipo == t }}>{{ t or '—' }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="campo"><label for="sistema">Sistema de tratamiento</label>
+      <select id="sistema" name="sistema">
+        {% for s in ['', 'Cloro', 'Sal (electrólisis)', 'UV', 'Bromo'] %}
+          <option value="{{ s }}" {{ 'selected' if piscina and piscina.sistema == s }}>{{ s or '—' }}</option>
+        {% endfor %}
+      </select></div>
+  </div>
+  <div class="fila">
+    <div class="campo"><label for="largo_m">Largo (m)</label>
+      <input id="largo_m" name="largo_m" type="number" step="0.01" value="{{ piscina.largo_m if piscina and piscina.largo_m else '' }}"></div>
+    <div class="campo"><label for="ancho_m">Ancho (m)</label>
+      <input id="ancho_m" name="ancho_m" type="number" step="0.01" value="{{ piscina.ancho_m if piscina and piscina.ancho_m else '' }}"></div>
+    <div class="campo"><label for="profundidad_m">Profundidad (m)</label>
+      <input id="profundidad_m" name="profundidad_m" type="number" step="0.01" value="{{ piscina.profundidad_m if piscina and piscina.profundidad_m else '' }}"></div>
+    <div class="campo"><label for="volumen_m3">Volumen (m³)</label>
+      <input id="volumen_m3" name="volumen_m3" type="number" step="0.01" value="{{ piscina.volumen_m3 if piscina and piscina.volumen_m3 else '' }}"></div>
+  </div>
+  <div class="campo"><label for="direccion">Dirección (si difiere del cliente)</label>
+    <input id="direccion" name="direccion" value="{{ piscina.direccion if piscina else '' }}"></div>
+  <div class="campo"><label for="notas">Notas</label>
+    <textarea id="notas" name="notas" rows="3">{{ piscina.notas if piscina else '' }}</textarea></div>
+
+  <div class="acciones">
+    <button class="btn" type="submit">Guardar</button>
+    <a class="btn sec" href="{{ url_for('piscinas.listar') }}">Cancelar</a>
+  </div>
+</form>
+
+{% if piscina %}
+<form method="post" action="{{ url_for('piscinas.eliminar', piscina_id=piscina.id) }}"
+      onsubmit="return confirm('¿Eliminar esta piscina y su historial?')" style="margin-top:1rem">
+  <button class="btn peligro mini" type="submit">Eliminar piscina</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Piscinas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Piscinas</h1><p class="sub">{{ piscinas | length }} registradas</p></div>
+  <a class="btn" href="{{ url_for('piscinas.crear') }}">+ Nueva piscina</a>
+</div>
+
+{% if piscinas %}
+<table>
+  <thead><tr><th>Cliente</th><th>Piscina</th><th>Tipo</th><th>Sistema</th>
+    <th class="num">Volumen</th><th></th></tr></thead>
+  <tbody>
+  {% for p in piscinas %}
+    <tr>
+      <td><a href="{{ url_for('clientes.detalle', cliente_id=p.cliente_id) }}">{{ p.cliente }}</a></td>
+      <td>{{ p.nombre }}</td><td>{{ p.tipo or '—' }}</td><td>{{ p.sistema or '—' }}</td>
+      <td class="num">{{ p.volumen_m3 or '—' }} m³</td>
+      <td><a class="btn mini sec" href="{{ url_for('piscinas.editar', piscina_id=p.id) }}">Editar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="vacio">Aún no hay piscinas registradas.</p>{% endif %}
+{% endblock %}

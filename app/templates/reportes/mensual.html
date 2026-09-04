@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+{% block contenido %}
+<h1>Reporte mensual</h1>
+<p class="sub">Actividad y facturación por cliente.</p>
+
+<form class="filtros" method="get">
+  <div><label for="mes">Mes</label>
+    <select id="mes" name="mes" onchange="this.form.submit()">
+      {% for m in meses %}<option value="{{ m }}" {{ 'selected' if m == mes }}>{{ m }}</option>{% endfor %}
+    </select></div>
+  <noscript><button class="btn sec" type="submit">Ver</button></noscript>
+</form>
+
+<div class="stats">
+  <div class="stat"><div class="n">{{ totales.visitas }}</div><div class="t">Visitas del mes</div></div>
+  <div class="stat"><div class="n">{{ totales.facturado | clp }}</div><div class="t">Facturado</div></div>
+  <div class="stat"><div class="n">{{ totales.pagado | clp }}</div><div class="t">Cobrado</div></div>
+  <div class="stat"><div class="n">{{ totales.saldo | clp }}</div><div class="t">Saldo</div></div>
+</div>
+
+{% if por_estado %}
+<h2>Por estado</h2>
+<div class="tarjeta">
+  {% for e in por_estado %}<span class="tag {{ e.estado }}">{{ e.estado }}: {{ e.n }}</span>&nbsp;{% endfor %}
+</div>
+{% endif %}
+
+<h2>Detalle por cliente</h2>
+{% if resumen %}
+<table>
+  <thead><tr><th>Cliente</th><th class="num">Visitas</th><th class="num">Realizadas</th>
+    <th class="num">Facturado</th><th class="num">Cobrado</th><th class="num">Saldo</th></tr></thead>
+  <tbody>
+  {% for r in resumen %}
+    <tr>
+      <td><a href="{{ url_for('clientes.detalle', cliente_id=r.id) }}">{{ r.cliente }}</a></td>
+      <td class="num">{{ r.visitas }}</td>
+      <td class="num">{{ r.realizadas }}</td>
+      <td class="num">{{ r.facturado | clp }}</td>
+      <td class="num">{{ r.pagado | clp }}</td>
+      <td class="num">{{ (r.facturado - r.pagado) | clp }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="vacio">Sin actividad registrada en {{ mes }}.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar mantención' if mantencion else 'Agendar mantención' }}{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar mantención' if mantencion else 'Agendar mantención' }}</h1>
+
+<form class="campos" method="post">
+  <div class="fila">
+    <div class="campo"><label for="piscina_id">Piscina *</label>
+      <select id="piscina_id" name="piscina_id" required>
+        <option value="">— Selecciona —</option>
+        {% for p in piscinas %}
+          <option value="{{ p.id }}" {{ 'selected' if mantencion and mantencion.piscina_id == p.id }}>
+            {{ p.cliente }} — {{ p.nombre }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="campo"><label for="tecnico">Técnico</label>
+      <input id="tecnico" name="tecnico" value="{{ mantencion.tecnico if mantencion else 'Javier' }}"></div>
+  </div>
+  <div class="fila">
+    <div class="campo"><label for="fecha">Fecha *</label>
+      <input id="fecha" name="fecha" type="date" required
+             value="{{ mantencion.fecha if mantencion else hoy }}"></div>
+    <div class="campo"><label for="hora">Hora</label>
+      <input id="hora" name="hora" type="time" value="{{ mantencion.hora if mantencion else '' }}"></div>
+    <div class="campo"><label for="valor">Valor (CLP)</label>
+      <input id="valor" name="valor" type="number" min="0" step="1000"
+             value="{{ mantencion.valor if mantencion else 0 }}"></div>
+  </div>
+  <div class="fila">
+    <div class="campo"><label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo">
+        {% for t in ['Mantención periódica', 'Limpieza profunda', 'Puesta en marcha',
+                     'Reparación', 'Tratamiento de choque', 'Visita de diagnóstico'] %}
+          <option value="{{ t }}" {{ 'selected' if mantencion and mantencion.tipo == t }}>{{ t }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="campo"><label for="estado">Estado</label>
+      <select id="estado" name="estado">
+        {% for e in estados %}
+          <option value="{{ e }}" {{ 'selected' if mantencion and mantencion.estado == e }}>{{ e }}</option>
+        {% endfor %}
+      </select></div>
+  </div>
+  <div class="campo"><label for="observaciones">Observaciones</label>
+    <textarea id="observaciones" name="observaciones" rows="3">{{ mantencion.observaciones if mantencion else '' }}</textarea></div>
+
+  <div class="acciones">
+    <button class="btn" type="submit">Guardar</button>
+    <a class="btn sec" href="{{ url_for('agenda.listar') }}">Cancelar</a>
+  </div>
+</form>
+
+{% if mantencion %}
+<form method="post" action="{{ url_for('agenda.eliminar', mantencion_id=mantencion.id) }}"
+      onsubmit="return confirm('¿Eliminar esta mantención?')" style="margin-top:1rem">
+  <button class="btn peligro mini" type="submit">Eliminar</button>
+</form>
+{% endif %}
+{% endblock %}

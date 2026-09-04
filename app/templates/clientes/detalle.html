@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ cliente.nombre }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div>
+    <h1>{{ cliente.nombre }}</h1>
+    <p class="sub">{{ cliente.direccion or '' }}{% if cliente.comuna %}, {{ cliente.comuna }}{% endif %}</p>
+  </div>
+  <a class="btn sec" href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}">Editar</a>
+</div>
+
+<div class="tarjeta">
+  <strong>Teléfono:</strong> {{ cliente.telefono or '—' }} &nbsp;·&nbsp;
+  <strong>Email:</strong> {{ cliente.email or '—' }} &nbsp;·&nbsp;
+  <strong>RUT:</strong> {{ cliente.rut or '—' }}
+  {% if cliente.notas %}<p style="margin:.7rem 0 0">{{ cliente.notas }}</p>{% endif %}
+</div>
+
+<div class="encabezado">
+  <h2 style="margin:0">Piscinas</h2>
+  <a class="btn mini" href="{{ url_for('piscinas.crear', cliente_id=cliente.id) }}">+ Agregar piscina</a>
+</div>
+{% if piscinas %}
+<table>
+  <thead><tr><th>Nombre</th><th>Tipo</th><th>Sistema</th><th class="num">Volumen</th><th></th></tr></thead>
+  <tbody>
+  {% for p in piscinas %}
+    <tr>
+      <td>{{ p.nombre }}</td><td>{{ p.tipo or '—' }}</td><td>{{ p.sistema or '—' }}</td>
+      <td class="num">{{ p.volumen_m3 or '—' }} m³</td>
+      <td><a class="btn mini sec" href="{{ url_for('piscinas.editar', piscina_id=p.id) }}">Editar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="vacio">Este cliente aún no tiene piscinas registradas.</p>{% endif %}
+
+<h2>Historial de mantenciones</h2>
+{% if historial %}
+<table>
+  <thead><tr><th>Fecha</th><th>Piscina</th><th>Tipo</th><th>Estado</th><th class="num">Valor</th></tr></thead>
+  <tbody>
+  {% for m in historial %}
+    <tr>
+      <td><a href="{{ url_for('tecnico.registro', mantencion_id=m.id) }}">{{ m.fecha }}</a></td>
+      <td>{{ m.piscina }}</td><td>{{ m.tipo }}</td>
+      <td><span class="tag {{ m.estado }}">{{ m.estado }}</span></td>
+      <td class="num">{{ m.valor | clp }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="vacio">Sin mantenciones registradas.</p>{% endif %}
+{% endblock %}

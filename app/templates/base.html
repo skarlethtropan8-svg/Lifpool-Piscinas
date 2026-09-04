@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Lifpool{% endblock %} · Lifpool Piscinas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="marca" href="{{ url_for('home.index') }}">
+    <span class="gota"></span> Lifpool <small>Piscinas</small>
+  </a>
+  <nav>
+    <a href="{{ url_for('clientes.listar') }}">Clientes</a>
+    <a href="{{ url_for('piscinas.listar') }}">Piscinas</a>
+    <a href="{{ url_for('agenda.listar') }}">Agenda</a>
+    <a href="{{ url_for('cobros.listar') }}">Cobros</a>
+    <a href="{{ url_for('reportes.mensual') }}">Reportes</a>
+  </nav>
+</header>
+
+<main>
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, texto in mensajes %}
+      <div class="alerta {{ categoria }}">{{ texto }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer>Lifpool Piscinas — sistema de mantenciones</footer>
+</body>
+</html>

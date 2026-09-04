@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Clientes</h1><p class="sub">{{ clientes | length }} registrados</p></div>
+  <a class="btn" href="{{ url_for('clientes.crear') }}">+ Nuevo cliente</a>
+</div>
+
+<form class="filtros" method="get">
+  <div><label for="q">Buscar</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Nombre, RUT o comuna"></div>
+  <button class="btn sec" type="submit">Buscar</button>
+</form>
+
+{% if clientes %}
+<table>
+  <thead><tr><th>Nombre</th><th>Teléfono</th><th>Comuna</th><th class="num">Piscinas</th><th></th></tr></thead>
+  <tbody>
+  {% for c in clientes %}
+    <tr>
+      <td><a href="{{ url_for('clientes.detalle', cliente_id=c.id) }}">{{ c.nombre }}</a></td>
+      <td>{{ c.telefono or '—' }}</td>
+      <td>{{ c.comuna or '—' }}</td>
+      <td class="num">{{ c.piscinas }}</td>
+      <td><a class="btn mini sec" href="{{ url_for('clientes.editar', cliente_id=c.id) }}">Editar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">Sin clientes todavía.</p>
+{% endif %}
+{% endblock %}

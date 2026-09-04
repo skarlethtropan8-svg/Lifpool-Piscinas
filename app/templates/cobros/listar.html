@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Cobros{% endblock %}
+{% block contenido %}
+<h1>Cobros</h1>
+<p class="sub">Mantenciones realizadas y su estado de pago.</p>
+
+<div class="stats">
+  <div class="stat"><div class="n">{{ total | clp }}</div><div class="t">Facturado</div></div>
+  <div class="stat"><div class="n">{{ cobrado | clp }}</div><div class="t">Cobrado</div></div>
+  <div class="stat"><div class="n">{{ saldo | clp }}</div><div class="t">Saldo pendiente</div></div>
+</div>
+
+<div class="filtros" style="margin-top:1rem">
+  <a class="btn sec" href="{{ url_for('cobros.listar') }}">Todas</a>
+  <a class="btn {{ '' if solo_pendientes else 'sec' }}"
+     href="{{ url_for('cobros.listar', pendientes=1) }}">Solo con saldo</a>
+</div>
+
+{% if filas %}
+<table>
+  <thead><tr><th>Fecha</th><th>Cliente</th><th>Piscina</th><th class="num">Valor</th>
+    <th class="num">Pagado</th><th class="num">Saldo</th><th>Registrar pago</th></tr></thead>
+  <tbody>
+  {% for f in filas %}
+    {% set saldo_f = f.valor - f.pagado %}
+    <tr>
+      <td>{{ f.fecha }}</td>
+      <td><a href="{{ url_for('clientes.detalle', cliente_id=f.cliente_id) }}">{{ f.cliente }}</a></td>
+      <td>{{ f.piscina }}</td>
+      <td class="num">{{ f.valor | clp }}</td>
+      <td class="num">{{ f.pagado | clp }}</td>
+      <td class="num">
+        {% if saldo_f > 0 %}<span class="tag fuera">{{ saldo_f | clp }}</span>
+        {% else %}<span class="tag dentro">Pagado</span>{% endif %}
+      </td>
+      <td>
+        {% if saldo_f > 0 %}
+        <form method="post" action="{{ url_for('cobros.pagar', mantencion_id=f.id) }}"
+              style="display:flex; gap:.35rem">
+          <input type="number" name="monto" value="{{ saldo_f }}" min="1" style="width:100px">
+          <select name="medio" style="width:auto">
+            <option>Transferencia</option><option>Efectivo</option><option>Débito</option>
+          </select>
+          <button class="btn mini" type="submit">Registrar</button>
+        </form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="vacio">Aún no hay mantenciones realizadas para cobrar.</p>{% endif %}
+{% endblock %}

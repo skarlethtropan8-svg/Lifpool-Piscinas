@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar cliente' if cliente else 'Nuevo cliente' }}</h1>
+
+<form class="campos" method="post">
+  <div class="fila">
+    <div class="campo"><label for="nombre">Nombre *</label>
+      <input id="nombre" name="nombre" required value="{{ cliente.nombre if cliente else '' }}"></div>
+    <div class="campo"><label for="rut">RUT</label>
+      <input id="rut" name="rut" value="{{ cliente.rut if cliente else '' }}"></div>
+  </div>
+  <div class="fila">
+    <div class="campo"><label for="telefono">Teléfono</label>
+      <input id="telefono" name="telefono" value="{{ cliente.telefono if cliente else '' }}"></div>
+    <div class="campo"><label for="email">Email</label>
+      <input id="email" name="email" type="email" value="{{ cliente.email if cliente else '' }}"></div>
+  </div>
+  <div class="fila">
+    <div class="campo"><label for="direccion">Dirección</label>
+      <input id="direccion" name="direccion" value="{{ cliente.direccion if cliente else '' }}"></div>
+    <div class="campo"><label for="comuna">Comuna</label>
+      <input id="comuna" name="comuna" value="{{ cliente.comuna if cliente else '' }}"></div>
+  </div>
+  <div class="campo"><label for="notas">Notas</label>
+    <textarea id="notas" name="notas" rows="3">{{ cliente.notas if cliente else '' }}</textarea></div>
+
+  <div class="acciones">
+    <button class="btn" type="submit">Guardar</button>
+    <a class="btn sec" href="{{ url_for('clientes.listar') }}">Cancelar</a>
+  </div>
+</form>
+
+{% if cliente %}
+<form method="post" action="{{ url_for('clientes.eliminar', cliente_id=cliente.id) }}"
+      onsubmit="return confirm('¿Eliminar este cliente y todas sus piscinas?')" style="margin-top:1rem">
+  <button class="btn peligro mini" type="submit">Eliminar cliente</button>
+</form>
+{% endif %}
+{% endblock %}

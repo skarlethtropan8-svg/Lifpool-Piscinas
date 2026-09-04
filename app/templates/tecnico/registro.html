@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Registro técnico{% endblock %}
+{% block contenido %}
+
+{% macro chequeo(valor, clave) %}
+  {% if valor is not none and clave in rangos %}
+    {% set lo, hi = rangos[clave] %}
+    <span class="tag {{ 'dentro' if lo <= valor <= hi else 'fuera' }}">
+      {{ 'OK' if lo <= valor <= hi else 'fuera de rango' }} ({{ lo }}–{{ hi }})</span>
+  {% endif %}
+{% endmacro %}
+
+<div class="encabezado">
+  <div>
+    <h1>Registro técnico</h1>
+    <p class="sub">{{ m.cliente }} · {{ m.piscina }}
+      {% if m.volumen_m3 %}({{ m.volumen_m3 }} m³){% endif %}
+      · {{ m.fecha }} {{ m.hora or '' }}</p>
+  </div>
+  <span class="tag {{ m.estado }}">{{ m.estado }}</span>
+</div>
+
+<form class="campos" method="post">
+  <h2 style="margin-top:0">Parámetros del agua</h2>
+  <div class="fila">
+    <div class="campo"><label for="ph">pH {{ chequeo(reg.ph if reg else none, 'ph') }}</label>
+      <input id="ph" name="ph" type="number" step="0.1" value="{{ reg.ph if reg and reg.ph is not none else '' }}"></div>
+    <div class="campo"><label for="cloro_ppm">Cloro libre (ppm) {{ chequeo(reg.cloro_ppm if reg else none, 'cloro_ppm') }}</label>
+      <input id="cloro_ppm" name="cloro_ppm" type="number" step="0.1" value="{{ reg.cloro_ppm if reg and reg.cloro_ppm is not none else '' }}"></div>
+    <div class="campo"><label for="alcalinidad">Alcalinidad (ppm) {{ chequeo(reg.alcalinidad if reg else none, 'alcalinidad') }}</label>
+      <input id="alcalinidad" name="alcalinidad" type="number" step="1" value="{{ reg.alcalinidad if reg and reg.alcalinidad is not none else '' }}"></div>
+    <div class="campo"><label for="temperatura_c">Temperatura (°C)</label>
+      <input id="temperatura_c" name="temperatura_c" type="number" step="0.1" value="{{ reg.temperatura_c if reg and reg.temperatura_c is not none else '' }}"></div>
+  </div>
+
+  <h2>Trabajo realizado</h2>
+  <div class="campo"><label for="productos">Productos aplicados</label>
+    <textarea id="productos" name="productos" rows="2"
+      placeholder="Ej: 2 kg cloro granulado, 1 L alguicida">{{ reg.productos if reg else '' }}</textarea></div>
+  <div class="campo"><label for="trabajos">Trabajos ejecutados</label>
+    <textarea id="trabajos" name="trabajos" rows="3"
+      placeholder="Ej: aspirado de fondo, retrolavado de filtro, limpieza de skimmers">{{ reg.trabajos if reg else '' }}</textarea></div>
+  <div class="campo"><label for="observaciones">Observaciones para el cliente</label>
+    <textarea id="observaciones" name="observaciones" rows="3">{{ reg.observaciones if reg else '' }}</textarea></div>
+
+  <div class="acciones">
+    <button class="btn" type="submit">Guardar registro</button>
+    {% if m.estado != 'Realizada' %}
+      <button class="btn" type="submit" name="marcar_realizada" value="1">Guardar y marcar realizada</button>
+    {% endif %}
+    <a class="btn sec" href="{{ url_for('agenda.listar') }}">Volver a la agenda</a>
+  </div>
+</form>
+
+{% if historial %}
+<h2>Últimas mediciones de esta piscina</h2>
+<table>
+  <thead><tr><th>Fecha</th><th class="num">pH</th><th class="num">Cloro</th>
+    <th class="num">Alcalinidad</th><th>Productos</th></tr></thead>
+  <tbody>
+  {% for h in historial %}
+    <tr><td>{{ h.fecha }}</td><td class="num">{{ h.ph or '—' }}</td>
+      <td class="num">{{ h.cloro_ppm or '—' }}</td><td class="num">{{ h.alcalinidad or '—' }}</td>
+      <td>{{ h.productos or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

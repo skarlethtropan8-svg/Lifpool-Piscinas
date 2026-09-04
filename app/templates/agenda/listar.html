@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Agenda{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Agenda de mantenciones</h1><p class="sub">{{ mantenciones | length }} resultados</p></div>
+  <a class="btn" href="{{ url_for('agenda.crear') }}">+ Agendar mantención</a>
+</div>
+
+<form class="filtros" method="get">
+  <div><label for="estado">Estado</label>
+    <select id="estado" name="estado">
+      <option value="">Todos</option>
+      {% for e in estados %}<option value="{{ e }}" {{ 'selected' if estado == e }}>{{ e }}</option>{% endfor %}
+    </select></div>
+  <div><label for="desde">Desde</label><input id="desde" type="date" name="desde" value="{{ desde }}"></div>
+  <div><label for="hasta">Hasta</label><input id="hasta" type="date" name="hasta" value="{{ hasta }}"></div>
+  <button class="btn sec" type="submit">Filtrar</button>
+  <a class="btn sec" href="{{ url_for('agenda.listar') }}">Limpiar</a>
+</form>
+
+{% if mantenciones %}
+<table>
+  <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Piscina</th><th>Tipo</th>
+    <th>Estado</th><th class="num">Valor</th><th></th></tr></thead>
+  <tbody>
+  {% for m in mantenciones %}
+    <tr>
+      <td>{{ m.fecha }}{% if m.fecha < hoy and m.estado == 'Pendiente' %}
+        <span class="tag fuera">atrasada</span>{% endif %}</td>
+      <td>{{ m.hora or '—' }}</td>
+      <td><a href="{{ url_for('clientes.detalle', cliente_id=m.cliente_id) }}">{{ m.cliente }}</a></td>
+      <td>{{ m.piscina }}</td>
+      <td>{{ m.tipo }}</td>
+      <td><span class="tag {{ m.estado }}">{{ m.estado }}</span></td>
+      <td class="num">{{ m.valor | clp }}</td>
+      <td>
+        <a class="btn mini" href="{{ url_for('tecnico.registro', mantencion_id=m.id) }}">
+          {{ 'Ver registro' if m.tiene_registro else 'Registrar' }}</a>
+        <a class="btn mini sec" href="{{ url_for('agenda.editar', mantencion_id=m.id) }}">Editar</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="vacio">No hay mantenciones con esos filtros.</p>{% endif %}
+{% endblock %}

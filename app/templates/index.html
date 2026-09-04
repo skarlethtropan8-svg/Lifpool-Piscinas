@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Panel general</h1>
+<p class="sub">Resumen de la operación de Lifpool Piscinas.</p>
+
+<div class="stats">
+  <div class="stat"><div class="n">{{ stats.clientes }}</div><div class="t">Clientes activos</div></div>
+  <div class="stat"><div class="n">{{ stats.piscinas }}</div><div class="t">Piscinas</div></div>
+  <div class="stat"><div class="n">{{ stats.mes }}</div><div class="t">Visitas este mes</div></div>
+  <div class="stat"><div class="n">{{ stats.por_cobrar | clp }}</div><div class="t">Por cobrar</div></div>
+</div>
+
+{% if atrasadas %}
+<h2>Atrasadas ({{ atrasadas | length }})</h2>
+<table>
+  <thead><tr><th>Fecha</th><th>Cliente</th><th>Piscina</th><th></th></tr></thead>
+  <tbody>
+  {% for m in atrasadas %}
+    <tr>
+      <td>{{ m.fecha }}</td><td>{{ m.cliente }}</td><td>{{ m.piscina }}</td>
+      <td><a class="btn mini" href="{{ url_for('tecnico.registro', mantencion_id=m.id) }}">Registrar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2>Próximos 7 días</h2>
+{% if proximas %}
+<table>
+  <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Piscina</th><th>Tipo</th><th></th></tr></thead>
+  <tbody>
+  {% for m in proximas %}
+    <tr>
+      <td>{{ m.fecha }}</td><td>{{ m.hora or '—' }}</td>
+      <td>{{ m.cliente }}</td><td>{{ m.piscina }}</td><td>{{ m.tipo }}</td>
+      <td><a class="btn mini" href="{{ url_for('tecnico.registro', mantencion_id=m.id) }}">Registrar</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="vacio">No hay mantenciones agendadas para los próximos días.
+  <a href="{{ url_for('agenda.crear') }}">Agendar una</a>.</p>
+{% endif %}
+{% endblock %}
